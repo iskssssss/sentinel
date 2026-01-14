@@ -1,13 +1,500 @@
 <div>
+  <!-- 页面标题 -->
   <div class="row">
     <div class="col-lg-12">
-      <h1 class="page-header">欢迎使用 Sentinel 控制台</h1>
+      <h1 class="page-header">Sentinel 控制台</h1>
+      <p class="text-muted">实时流量控制与熔断降级管理平台</p>
     </div>
-    <!-- /.col-lg-12 -->
   </div>
-  <!-- /.row -->
-  <!-- /.panel -->
+
+  <!-- 快速导航 -->
   <div class="row">
+    <div class="col-lg-12">
+      <div class="quick-nav">
+        <i class="fa fa-compass"></i> <strong>快速导航：</strong>
+        <a href="javascript:void(0)" ng-click="scrollTo('features')">核心特性</a>
+        <a href="javascript:void(0)" ng-click="scrollTo('quickstart')">快速开始</a>
+        <a href="javascript:void(0)" ng-click="scrollTo('rules')">规则配置</a>
+        <a href="javascript:void(0)" ng-click="scrollTo('mq-priority')">MQ 限流</a>
+        <a href="javascript:void(0)" ng-click="scrollTo('debug')">调试接口</a>
+        <a href="javascript:void(0)" ng-click="scrollTo('faq')">常见问题</a>
+      </div>
+    </div>
   </div>
-  <!-- /.row -->
+
+  <!-- 核心特性 -->
+  <div class="row" id="features">
+    <div class="col-lg-12">
+      <div class="panel panel-default">
+        <div class="panel-heading">
+          <i class="fa fa-star"></i> 核心特性
+        </div>
+        <div class="panel-body">
+          <div class="row">
+            <div class="col-md-4">
+              <h4><i class="fa fa-cogs text-primary"></i> 配置驱动</h4>
+              <p>完全基于 Nacos 动态配置，支持实时修改，无需重启应用</p>
+            </div>
+            <div class="col-md-4">
+              <h4><i class="fa fa-filter text-success"></i> 多维度限流</h4>
+              <p>支持 Web 接口、MQ 消费组、MQ Tag、自定义资源等多种限流维度</p>
+            </div>
+            <div class="col-md-4">
+              <h4><i class="fa fa-line-chart text-info"></i> 实时监控</h4>
+              <p>集成 Sentinel Dashboard，可视化监控限流状态和统计信息</p>
+            </div>
+          </div>
+          <div class="row panel-spacing">
+            <div class="col-md-4">
+              <h4><i class="fa fa-shield text-warning"></i> 智能策略</h4>
+              <p>支持快速失败、冷启动、匀速排队三种限流策略</p>
+            </div>
+            <div class="col-md-4">
+              <h4><i class="fa fa-flask text-danger"></i> 压测支持</h4>
+              <p>内置压测流量识别和隔离，保障生产环境稳定</p>
+            </div>
+            <div class="col-md-4">
+              <h4><i class="fa fa-bar-chart text-purple"></i> 统计分析</h4>
+              <p>提供丰富的限流统计信息，支持数据分析和优化</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 快速开始 & 资源命名 -->
+  <div class="row" id="quickstart">
+    <div class="col-lg-6">
+      <div class="panel panel-primary">
+        <div class="panel-heading">
+          <i class="fa fa-rocket"></i> 快速开始
+        </div>
+        <div class="panel-body">
+          <h4>1. 配置 Sentinel 客户端</h4>
+          <pre class="code-box"><code>spring:
+  cloud:
+    sentinel:
+      enabled: true
+      transport:
+        dashboard: localhost:8080
+        port: 8719
+      datasource:
+        flow:
+          nacos:
+            server-addr: localhost:8848
+            namespace: hxy-sentinel
+            group-id: DEFAULT_GROUP
+            data-id: ${spring.application.name}-flow-rules
+            rule-type: flow</code></pre>
+
+          <h4 class="panel-spacing">2. 在 Nacos 配置规则</h4>
+          <p>在 Nacos 配置中心创建流控规则配置文件</p>
+          <ul>
+            <li><strong>命名空间</strong>: hxy-sentinel</li>
+            <li><strong>Group</strong>: DEFAULT_GROUP</li>
+            <li><strong>Data ID</strong>: {应用名}-flow-rules</li>
+            <li><strong>格式</strong>: JSON</li>
+          </ul>
+
+          <h4 class="panel-spacing">3. 触发客户端连接</h4>
+          <p>访问应用的任意接口，客户端会自动向控制台发送心跳，即可在左侧菜单看到应用列表。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="panel panel-success">
+        <div class="panel-heading">
+          <i class="fa fa-book"></i> 资源命名规范
+        </div>
+        <div class="panel-body">
+          <h4><i class="fa fa-globe"></i> Web 接口资源</h4>
+          <p>直接使用接口路径作为资源名</p>
+          <pre class="code-box-small"><code>/api/user/info
+/api/order/create
+/debug/sentinel-mq/rules</code></pre>
+
+          <h4 class="panel-spacing"><i class="fa fa-exchange"></i> MQ 消费组资源</h4>
+          <p>格式: <code>mq:consumer:group:{消费组名}</code></p>
+          <pre class="code-box-small"><code>mq:consumer:group:zhixiaoyuan_consumer_group</code></pre>
+
+          <h4 class="panel-spacing"><i class="fa fa-tag"></i> MQ Tag 资源</h4>
+          <p>格式: <code>mq:consumer:tag:{Tag名}</code></p>
+          <pre class="code-box-small"><code>mq:consumer:tag:USER_REGISTER
+mq:consumer:tag:ORDER_CREATE</code></pre>
+
+          <h4 class="panel-spacing"><i class="fa fa-cube"></i> 自定义业务资源</h4>
+          <p>格式: <code>{模块}:{子模块}:{操作}</code></p>
+          <pre class="code-box-small"><code>mq:business:payment
+user:query
+order:create</code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 规则配置详解 -->
+  <div class="row" id="rules">
+    <div class="col-lg-12">
+      <div class="panel panel-info">
+        <div class="panel-heading">
+          <i class="fa fa-sliders"></i> 规则配置详解
+        </div>
+        <div class="panel-body">
+          <h4>流控规则参数说明</h4>
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+              <thead>
+                <tr class="active">
+                  <th width="15%">参数</th>
+                  <th width="10%">类型</th>
+                  <th width="35%">说明</th>
+                  <th width="20%">可选值</th>
+                  <th width="20%">推荐值</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>resource</code></td>
+                  <td>String</td>
+                  <td>资源名称（必填）</td>
+                  <td>任意字符串</td>
+                  <td>见资源命名规范</td>
+                </tr>
+                <tr>
+                  <td><code>limitApp</code></td>
+                  <td>String</td>
+                  <td>限流来源应用</td>
+                  <td>default / 具体应用名</td>
+                  <td>default</td>
+                </tr>
+                <tr>
+                  <td><code>grade</code></td>
+                  <td>Integer</td>
+                  <td>限流阈值类型</td>
+                  <td>0=线程数<br>1=QPS</td>
+                  <td>1 (QPS)</td>
+                </tr>
+                <tr>
+                  <td><code>count</code></td>
+                  <td>Double</td>
+                  <td>限流阈值</td>
+                  <td>大于 0 的数字</td>
+                  <td>根据业务场景</td>
+                </tr>
+                <tr>
+                  <td><code>strategy</code></td>
+                  <td>Integer</td>
+                  <td>流控模式</td>
+                  <td>0=直接<br>1=关联<br>2=链路</td>
+                  <td>0 (直接)</td>
+                </tr>
+                <tr>
+                  <td><code>controlBehavior</code></td>
+                  <td>Integer</td>
+                  <td>流控效果</td>
+                  <td>0=快速失败<br>1=Warm Up<br>2=匀速排队</td>
+                  <td>0 (快速失败)</td>
+                </tr>
+                <tr>
+                  <td><code>warmUpPeriodSec</code></td>
+                  <td>Integer</td>
+                  <td>预热时长（秒）</td>
+                  <td>大于 0 的整数</td>
+                  <td>10</td>
+                </tr>
+                <tr>
+                  <td><code>maxQueueingTimeMs</code></td>
+                  <td>Integer</td>
+                  <td>最大排队时间（毫秒）</td>
+                  <td>大于 0 的整数</td>
+                  <td>500</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h4 class="panel-spacing">流控效果说明</h4>
+          <div class="row">
+            <div class="col-md-4">
+              <div class="panel panel-default">
+                <div class="panel-heading">
+                  <i class="fa fa-bolt"></i> 快速失败 (0)
+                </div>
+                <div class="panel-body">
+                  <p><strong>适用场景</strong>: 大部分场景，简单直接</p>
+                  <p><strong>行为</strong>: 超过阈值直接拒绝，抛出 BlockException</p>
+                  <p><strong>配置示例</strong>:</p>
+                  <pre class="code-box-small"><code>{
+  "resource": "user:query",
+  "count": 100,
+  "grade": 1,
+  "controlBehavior": 0
+}</code></pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="panel panel-default">
+                <div class="panel-heading">
+                  <i class="fa fa-fire"></i> Warm Up 冷启动 (1)
+                </div>
+                <div class="panel-body">
+                  <p><strong>适用场景</strong>: 系统启动时需要预热，防止冷启动时流量过大</p>
+                  <p><strong>行为</strong>: 从 count/3 开始，经过预热时长逐渐增加到 count</p>
+                  <p><strong>配置示例</strong>:</p>
+                  <pre class="code-box-small"><code>{
+  "resource": "order:create",
+  "count": 100,
+  "grade": 1,
+  "controlBehavior": 1,
+  "warmUpPeriodSec": 30
+}</code></pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="panel panel-default">
+                <div class="panel-heading">
+                  <i class="fa fa-clock-o"></i> 匀速排队 (2)
+                </div>
+                <div class="panel-body">
+                  <p><strong>适用场景</strong>: 消息队列消费、批量处理等需要平滑处理的场景</p>
+                  <p><strong>行为</strong>: 请求匀速通过，超时的请求会被拒绝</p>
+                  <p><strong>配置示例</strong>:</p>
+                  <pre class="code-box-small"><code>{
+  "resource": "mq:consumer:group:xxx",
+  "count": 50,
+  "grade": 1,
+  "controlBehavior": 2,
+  "maxQueueingTimeMs": 5000
+}</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h4 class="panel-spacing">其他规则类型</h4>
+          <div class="row">
+            <div class="col-md-4">
+              <h4><i class="fa fa-chain-broken"></i> 降级规则</h4>
+              <ul>
+                <li><strong>慢调用比例</strong>: 响应时间超过 RT 且比例超过阈值时熔断</li>
+                <li><strong>异常比例</strong>: 异常比例超过阈值时熔断</li>
+                <li><strong>异常数</strong>: 异常数超过阈值时熔断</li>
+                <li><strong>熔断时长</strong>: 熔断持续时间，之后进入探测恢复状态</li>
+              </ul>
+            </div>
+
+            <div class="col-md-4">
+              <h4><i class="fa fa-fire"></i> 热点规则</h4>
+              <ul>
+                <li><strong>参数索引</strong>: 指定需要限流的参数位置</li>
+                <li><strong>单机阈值</strong>: 该参数的 QPS 阈值</li>
+                <li><strong>统计窗口时长</strong>: 统计的时间窗口</li>
+                <li><strong>参数例外项</strong>: 为特定参数值设置独立的阈值</li>
+              </ul>
+            </div>
+
+            <div class="col-md-4">
+              <h4><i class="fa fa-server"></i> 系统规则</h4>
+              <ul>
+                <li><strong>Load</strong>: 系统的 load1 作为启发指标</li>
+                <li><strong>CPU 使用率</strong>: 系统的 CPU 使用率</li>
+                <li><strong>平均 RT</strong>: 所有入口流量的平均响应时间</li>
+                <li><strong>入口 QPS</strong>: 所有入口流量的 QPS</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MQ 限流优先级 -->
+  <div class="row" id="mq-priority">
+    <div class="col-lg-12">
+      <div class="panel panel-warning">
+        <div class="panel-heading">
+          <i class="fa fa-sort-amount-desc"></i> MQ 限流优先级
+        </div>
+        <div class="panel-body">
+          <p>MQ 消费限流按以下优先级匹配规则：</p>
+          <ol class="feature-list">
+            <li>
+              <strong>Tag 配置</strong> (最高优先级)
+              <ul>
+                <li>如果消息的 tag 有对应的限流配置，优先使用</li>
+                <li>资源名: <code>mq:consumer:tag:{Tag名}</code></li>
+              </ul>
+            </li>
+            <li>
+              <strong>消费组配置</strong> (次优先级)
+              <ul>
+                <li>如果 tag 没有配置，使用消费组限流规则</li>
+                <li>资源名: <code>mq:consumer:group:{消费组名}</code></li>
+              </ul>
+            </li>
+            <li>
+              <strong>无限流</strong> (默认)
+              <ul>
+                <li>如果都没有配置，不进行限流，直接处理消息</li>
+              </ul>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 调试接口 -->
+  <div class="row" id="debug">
+    <div class="col-lg-12">
+      <div class="panel panel-default">
+        <div class="panel-heading">
+          <i class="fa fa-bug"></i> 调试接口
+        </div>
+        <div class="panel-body">
+          <p>zhixiaoyuan-sentinel-mq 模块提供了一组调试接口，用于运行时检查和调试限流规则：</p>
+          <div class="table-responsive">
+            <table class="table table-striped table-hover">
+              <thead>
+                <tr>
+                  <th width="35%">接口</th>
+                  <th width="10%">方法</th>
+                  <th width="55%">说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>/debug/sentinel-mq/rules</code></td>
+                  <td><span class="label label-success method-label">GET</span></td>
+                  <td>获取所有流控规则</td>
+                </tr>
+                <tr>
+                  <td><code>/debug/sentinel-mq/rules/{resource}</code></td>
+                  <td><span class="label label-success method-label">GET</span></td>
+                  <td>获取指定资源的规则</td>
+                </tr>
+                <tr>
+                  <td><code>/debug/sentinel-mq/stats</code></td>
+                  <td><span class="label label-success method-label">GET</span></td>
+                  <td>获取限流统计信息</td>
+                </tr>
+                <tr>
+                  <td><code>/debug/sentinel-mq/stats/reset</code></td>
+                  <td><span class="label label-warning method-label">POST</span></td>
+                  <td>重置统计信息</td>
+                </tr>
+                <tr>
+                  <td><code>/debug/sentinel-mq/rules/print</code></td>
+                  <td><span class="label label-warning method-label">POST</span></td>
+                  <td>打印所有规则到日志</td>
+                </tr>
+                <tr>
+                  <td><code>/debug/sentinel-mq/config</code></td>
+                  <td><span class="label label-success method-label">GET</span></td>
+                  <td>获取当前配置信息</td>
+                </tr>
+                <tr>
+                  <td><code>/debug/sentinel-mq/status</code></td>
+                  <td><span class="label label-success method-label">GET</span></td>
+                  <td>检查限流器状态</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 常见问题 & 最佳实践 -->
+  <div class="row" id="faq">
+    <div class="col-lg-6">
+      <div class="panel panel-default">
+        <div class="panel-heading">
+          <i class="fa fa-question-circle"></i> 常见问题
+        </div>
+        <div class="panel-body">
+          <div class="faq-item">
+            <h4><i class="fa fa-question-circle-o"></i> 控制台看不到应用？</h4>
+            <p>Sentinel 采用懒加载机制，需要有请求触发后才会在控制台显示。请确保：</p>
+            <ul>
+              <li>应用已正确引入 Sentinel 依赖</li>
+              <li>配置了正确的控制台地址</li>
+              <li>已触发过至少一次接口调用</li>
+              <li>网络连通性正常</li>
+            </ul>
+          </div>
+
+          <div class="faq-item">
+            <h4><i class="fa fa-question-circle-o"></i> 配置不生效？</h4>
+            <p>检查 Nacos 配置（命名空间、Group、Data ID）是否正确，使用调试接口验证规则是否加载。</p>
+          </div>
+
+          <div class="faq-item">
+            <h4><i class="fa fa-question-circle-o"></i> 限流不生效？</h4>
+            <p>检查资源名称是否匹配，限流阈值是否合理，实际 QPS 是否达到阈值，客户端与控制台的连接是否正常。</p>
+          </div>
+
+          <div class="faq-item">
+            <h4><i class="fa fa-question-circle-o"></i> 如何持久化规则？</h4>
+            <p>通过 Nacos 数据源实现规则持久化，配置会自动同步到所有应用实例，避免重启后规则丢失。</p>
+          </div>
+
+          <div class="faq-item">
+            <h4><i class="fa fa-question-circle-o"></i> 如何自定义限流处理逻辑？</h4>
+            <p>可以实现 BlockExceptionHandler 接口或使用 @SentinelResource 注解的 blockHandler 属性自定义处理逻辑。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="panel panel-default">
+        <div class="panel-heading">
+          <i class="fa fa-lightbulb-o"></i> 最佳实践
+        </div>
+        <div class="panel-body">
+          <h4>配置建议</h4>
+          <ul>
+            <li>根据实际业务场景和系统容量合理设置阈值</li>
+            <li>优先使用 QPS 模式进行流控，更加直观</li>
+            <li>普通接口使用快速失败，MQ 消费使用匀速排队</li>
+            <li>对重要接口建议同时配置流控和降级规则</li>
+            <li>对重要业务使用 Tag 级别限流，实现精细化控制</li>
+            <li>使用 Warm Up 模式应对突发流量</li>
+            <li>合理设置熔断时长，避免过长或过短</li>
+          </ul>
+
+          <h4>运维建议</h4>
+          <ul>
+            <li>定期查看实时监控数据，了解系统运行状态</li>
+            <li>关注 Block QPS 指标，及时调整规则</li>
+            <li>定期检查规则配置是否合理</li>
+            <li>监控限流统计信息，分析流量趋势</li>
+            <li>配置监控告警，当限流率超过阈值时及时通知</li>
+            <li>在压测环境验证限流配置</li>
+            <li>调试时可调整日志级别查看详细信息</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 参考资料 -->
+  <div class="row">
+    <div class="col-lg-12">
+      <div class="alert alert-info">
+        <i class="fa fa-link"></i> <strong>参考资料：</strong>
+        <a href="https://sentinelguard.io/" target="_blank">Sentinel 官网</a> |
+        <a href="https://github.com/alibaba/Sentinel" target="_blank">GitHub 仓库</a> |
+        <a href="https://github.com/alibaba/spring-cloud-alibaba" target="_blank">Spring Cloud Alibaba 文档</a>
+      </div>
+    </div>
+  </div>
 </div>

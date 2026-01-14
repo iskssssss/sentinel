@@ -1,0 +1,95 @@
+/* Sentinel 控制台首页样式 */
+
+/* 代码块样式 */
+.code-box {
+  background-color: #f5f5f5;
+  padding: 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  margin: 10px 0;
+}
+
+.code-box-sm {
+  background-color: #f5f5f5;
+  padding: 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  margin: 8px 0;
+}
+
+/* 快速导航 */
+.quick-nav {
+  background-color: #f9f9f9;
+  padding: 15px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+  border-left: 4px solid #337ab7;
+}
+
+.quick-nav a {
+  margin-right: 15px;
+  font-weight: 500;
+}
+
+/* 特性图标 */
+.feature-icon {
+  font-size: 24px;
+  margin-right: 8px;
+}
+
+/* 表格优化 */
+.param-table code {
+  background-color: #f5f5f5;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 13px;
+}
+
+/* 统一面板间距 */
+.panel {
+  margin-bottom: 20px;
+}
+
+.panel-body h4 {
+  margin-top: 15px;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.panel-body h4:first-child {
+  margin-top: 0;
+}
+
+/* FAQ 样式 */
+.faq-item {
+  margin-bottom: 20px;
+}
+
+.faq-item h4 {
+  color: #337ab7;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.faq-item p {
+  margin-left: 20px;
+  line-height: 1.6;
+}
+
+/* 最佳实践列表 */
+.best-practice-list {
+  line-height: 1.8;
+}
+
+/* 响应式优化 */
+@media (max-width: 768px) {
+  .quick-nav a {
+    display: block;
+    margin-bottom: 8px;
+  }
+  
+  .code-box {
+    font-size: 11px;
+    padding: 8px;
+  }
+}

@@ -1,0 +1,199 @@
+/* Sentinel 控制台首页样式 */
+
+/* 快速导航 */
+.quick-nav {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 15px 20px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.quick-nav i {
+  color: #fff;
+  margin-right: 8px;
+}
+
+.quick-nav strong {
+  color: #fff;
+  margin-right: 15px;
+}
+
+.quick-nav a {
+  color: #fff;
+  text-decoration: none;
+  padding: 6px 12px;
+  margin: 0 5px;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+}
+
+.quick-nav a:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: translateY(-2px);
+}
+
+/* 代码块样式 */
+.code-box {
+  background-color: #f5f5f5;
+  padding: 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  margin: 0;
+  border-left: 3px solid #5bc0de;
+  overflow-x: auto;
+}
+
+.code-box-small {
+  background-color: #f5f5f5;
+  padding: 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  margin: 0;
+  border-left: 3px solid #5cb85c;
+  overflow-x: auto;
+}
+
+/* 特性图标颜色 */
+.text-purple {
+  color: #9b59b6;
+}
+
+/* 面板间距 */
+.panel-spacing {
+  margin-top: 15px;
+}
+
+/* 表格标签样式 */
+.method-label {
+  display: inline-block;
+  min-width: 45px;
+  text-align: center;
+  font-weight: 600;
+}
+
+/* 列表样式优化 */
+.feature-list {
+  font-size: 14px;
+  line-height: 2;
+}
+
+.feature-list li {
+  margin-bottom: 10px;
+}
+
+.feature-list strong {
+  color: #333;
+}
+
+/* FAQ 项目样式 */
+.faq-item {
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #eee;
+}
+
+.faq-item:last-child {
+  border-bottom: none;
+}
+
+.faq-item h4 {
+  color: #337ab7;
+  margin-bottom: 10px;
+}
+
+.faq-item h4 i {
+  margin-right: 8px;
+  color: #5bc0de;
+}
+
+.faq-item ul {
+  margin-top: 8px;
+  padding-left: 20px;
+}
+
+.faq-item ul li {
+  margin-bottom: 5px;
+}
+
+/* 平滑滚动 */
+html {
+  scroll-behavior: smooth;
+}
+
+/* 锚点偏移（避免被固定头部遮挡） - 增加到 100px */
+[id] {
+  scroll-margin-top: 100px;
+}
+
+/* 面板悬停效果 */
+.panel {
+  transition: box-shadow 0.3s ease;
+}
+
+.panel:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* 表格优化 */
+.table > thead > tr > th {
+  background-color: #f9f9f9;
+  font-weight: 600;
+}
+
+.table-hover > tbody > tr:hover {
+  background-color: #f5f5f5;
+}
+
+/* 响应式优化 */
+@media (max-width: 768px) {
+  .quick-nav {
+    text-align: center;
+    padding: 12px 15px;
+  }
+
+  .quick-nav a {
+    display: inline-block;
+    margin: 5px 3px;
+    padding: 5px 10px;
+    font-size: 13px;
+  }
+
+  .quick-nav strong {
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  .code-box,
+  .code-box-small {
+    font-size: 10px;
+    padding: 6px;
+  }
+
+  .panel-body h4 {
+    font-size: 16px;
+  }
+
+  .faq-item h4 {
+    font-size: 15px;
+  }
+  
+  /* 移动端锚点偏移调整 */
+  [id] {
+    scroll-margin-top: 80px;
+  }
+}
+
+/* 打印样式 */
+@media print {
+  .quick-nav {
+    display: none;
+  }
+
+  .panel {
+    page-break-inside: avoid;
+  }
+}

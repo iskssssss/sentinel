@@ -1,9 +1,9 @@
 var app = angular.module('sentinelDashboardApp');
 
 app.controller('FlowControllerV2', ['$scope', '$stateParams', 'FlowServiceV2', 'ngDialog',
-  'MachineService',
+  'MachineService', '$timeout',
   function ($scope, $stateParams, FlowService, ngDialog,
-    MachineService) {
+    MachineService, $timeout) {
     $scope.app = $stateParams.app;
 
     $scope.rulesPageConfig = {
@@ -46,8 +46,9 @@ app.controller('FlowControllerV2', ['$scope', '$stateParams', 'FlowServiceV2', '
         return;
       }
       var mac = $scope.macInputModel.split(':');
-      FlowService.queryMachineRules($scope.app, mac[0], mac[1]).success(
-        function (data) {
+      FlowService.queryMachineRules($scope.app, mac[0], mac[1]).then(
+        function (response) {
+          var data = response.data;
           if (data.code == 0 && data.data) {
             $scope.rules = data.data;
             $scope.rulesPageConfig.totalCount = $scope.rules.length;
@@ -55,6 +56,9 @@ app.controller('FlowControllerV2', ['$scope', '$stateParams', 'FlowServiceV2', '
             $scope.rules = [];
             $scope.rulesPageConfig.totalCount = 0;
           }
+        }).catch(function (error) {
+          $scope.rules = [];
+          $scope.rulesPageConfig.totalCount = 0;
         });
     };
     $scope.getMachineRules = getMachineRules;
@@ -144,24 +148,36 @@ app.controller('FlowControllerV2', ['$scope', '$stateParams', 'FlowServiceV2', '
     };
 
     function deleteRule(rule) {
-      FlowService.deleteRule(rule).success(function (data) {
+      FlowService.deleteRule(rule).then(function (response) {
+        var data = response.data;
         if (data.code == 0) {
-          getMachineRules();
           confirmDialog.close();
+          // 延迟刷新，等待 Nacos 配置同步
+          $timeout(function() {
+            getMachineRules();
+          }, 1000);
         } else {
-          alert('失败!');
+          alert('失败：' + data.msg);
         }
+      }).catch(function (error) {
+        alert('未知错误');
       });
     };
 
     function addNewRule(rule) {
-      FlowService.newRule(rule).success(function (data) {
+      FlowService.newRule(rule).then(function (response) {
+        var data = response.data;
         if (data.code == 0) {
-          getMachineRules();
           flowRuleDialog.close();
+          // 延迟刷新，等待 Nacos 配置同步
+          $timeout(function() {
+            getMachineRules();
+          }, 1000);
         } else {
-          alert('失败!');
+          alert('失败：' + data.msg);
         }
+      }).catch(function (error) {
+        alert('未知错误');
       });
     };
 
@@ -173,23 +189,30 @@ app.controller('FlowControllerV2', ['$scope', '$stateParams', 'FlowServiceV2', '
     };
 
     function saveRule(rule, edit) {
-      FlowService.saveRule(rule).success(function (data) {
+      FlowService.saveRule(rule).then(function (response) {
+        var data = response.data;
         if (data.code == 0) {
-          getMachineRules();
           if (edit) {
             flowRuleDialog.close();
           } else {
             confirmDialog.close();
           }
+          // 延迟刷新，等待 Nacos 配置同步
+          $timeout(function() {
+            getMachineRules();
+          }, 1000);
         } else {
-          alert('失败!');
+          alert('失败：' + data.msg);
         }
+      }).catch(function (error) {
+        alert('未知错误');
       });
     }
     queryAppMachines();
     function queryAppMachines() {
-      MachineService.getAppMachines($scope.app).success(
-        function (data) {
+      MachineService.getAppMachines($scope.app).then(
+        function (response) {
+          var data = response.data;
           if (data.code == 0) {
             // $scope.machines = data.data;
             if (data.data) {
@@ -211,7 +234,9 @@ app.controller('FlowControllerV2', ['$scope', '$stateParams', 'FlowServiceV2', '
             $scope.macsInputOptions = [];
           }
         }
-      );
+      ).catch(function (error) {
+        $scope.macsInputOptions = [];
+      });
     };
     $scope.$watch('macInputModel', function () {
       if ($scope.macInputModel) {

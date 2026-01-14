@@ -6,10 +6,16 @@
   "scripts": {
     "test": "echo no test case",
     "build": "gulp build",
-    "start": "gulp"
+    "start": "gulp",
+    "lint": "eslint app/scripts/**/*.js",
+    "lint:fix": "eslint app/scripts/**/*.js --fix",
+    "audit": "npm audit"
   },
   "author": "x-cold <lxstart@outlook.com>",
   "license": "MIT",
+  "resolutions": {
+    "graceful-fs": "^4.2.11"
+  },
   "dependencies": {
     "angular": "^1.4.8",
     "angular-animate": "^1.4.0",
@@ -38,7 +44,10 @@
     "selectize": "^0.12.1"
   },
   "devDependencies": {
-    "gulp": "^3.9.1",
+    "del": "^6.1.1",
+    "eslint": "^7.32.0",
+    "graceful-fs": "^4.2.11",
+    "gulp": "^4.0.2",
     "gulp-clean": "^0.4.0",
     "gulp-concat": "^2.6.1",
     "gulp-connect": "^5.7.0",

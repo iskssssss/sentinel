@@ -1,6 +1,7 @@
 const gulp = require('gulp');
 const plugins = require('gulp-load-plugins')();
 const open = require('open');
+const del = require('del');
 const app = {
   srcPath: 'app/', // 源代码
   devPath: 'tmp/', // 开发打包
@@ -61,7 +62,7 @@ const JS_APP = [
 ];
 
 gulp.task('lib', function () {
-  gulp.src(JS_LIBS)
+  return gulp.src(JS_LIBS)
     .pipe(plugins.concat('app.vendor.js'))
     .pipe(gulp.dest(app.devPath + 'js'))
     .pipe(plugins.uglify())
@@ -74,7 +75,7 @@ gulp.task('lib', function () {
 * 在src下创建style文件夹，里面存放less文件。 
 */
 gulp.task('css', function () {
-  gulp.src(CSS_APP)
+  return gulp.src(CSS_APP)
     .pipe(plugins.concat('app.css'))
     .pipe(gulp.dest(app.devPath + 'css'))
     .pipe(plugins.cssmin())
@@ -87,7 +88,7 @@ gulp.task('css', function () {
 * 在src目录下创建script文件夹，里面存放所有的js文件
 */
 gulp.task('js', function () {
-  gulp.src(JS_APP)
+  return gulp.src(JS_APP)
     .pipe(plugins.concat('app.js'))
     .pipe(gulp.dest(app.devPath + 'js'))
     .pipe(plugins.uglify())
@@ -100,22 +101,21 @@ gulp.task('js', function () {
 * 在src目录下创建script文件夹，里面存放所有的js文件
 */
 gulp.task('jshint', function () {
-  gulp.src(JS_APP)
+  return gulp.src(JS_APP)
     .pipe(plugins.jshint())
     .pipe(plugins.jshint.reporter());
 });
 
 // 每次发布的时候，可能需要把之前目录内的内容清除，避免旧的文件对新的容有所影响。 需要在每次发布前删除dist和build目录
 gulp.task('clean', function () {
-  gulp.src([app.devPath, app.prdPath])
-    .pipe(plugins.clean());
+  return del([app.devPath, app.prdPath]);
 });
 
 // 总任务
-gulp.task('build', ['clean', 'jshint', 'lib', 'js', 'css']);
+gulp.task('build', gulp.series('clean', gulp.parallel('jshint', 'lib', 'js', 'css')));
 
 // 服务
-gulp.task('serve', ['build'], function () {
+gulp.task('serve', gulp.series('build', function (done) {
   plugins.connect.server({ //启动一个服务器
     root: [app.devPath], // 服务器从哪个路径开始读取，默认从开发路径读取
     livereload: true, // 自动刷新
@@ -126,9 +126,10 @@ gulp.task('serve', ['build'], function () {
     open('http://localhost:8080/index_dev.htm')
   }, 200);
   // 监听
-  gulp.watch(app.srcPath + '**/*.js', ['js']);
-  gulp.watch(app.srcPath + '**/*.css', ['css']);
-});
+  gulp.watch(app.srcPath + '**/*.js', gulp.series('js'));
+  gulp.watch(app.srcPath + '**/*.css', gulp.series('css'));
+  done();
+}));
 
 // 定义default任务
-gulp.task('default', ['serve']);
+gulp.task('default', gulp.series('serve'));

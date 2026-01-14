@@ -4,7 +4,7 @@ app.controller('LoginCtl', ['$scope', '$state', '$window', 'AuthService',
   function ($scope, $state, $window, AuthService) {
     // If auth passed, jump to the index page directly
     if ($window.localStorage.getItem('session_sentinel_admin')) {
-      $state.go('dashboard');
+      $state.go('dashboard.home');
     }
 
     $scope.login = function () {
@@ -23,7 +23,7 @@ app.controller('LoginCtl', ['$scope', '$state', '$window', 'AuthService',
       AuthService.login(param).success(function (data) {
         if (data.code == 0) {
           $window.localStorage.setItem('session_sentinel_admin', JSON.stringify(data.data));
-          $state.go('dashboard');
+          $state.go('dashboard.home');
         } else {
           alert(data.msg);
         }

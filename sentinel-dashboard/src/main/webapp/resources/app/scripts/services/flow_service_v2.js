@@ -37,10 +37,6 @@ app.service('FlowServiceV2', ['$http', function ($http) {
         });
     };
 
-    function notNumberAtLeastZero(num) {
-        return num === undefined || num === '' || isNaN(num) || num < 0;
-    }
-
     function notNumberGreaterThanZero(num) {
         return num === undefined || num === '' || isNaN(num) || num <= 0;
     }
