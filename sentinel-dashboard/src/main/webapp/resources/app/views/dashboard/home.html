@@ -115,14 +115,11 @@
 /api/order/create
 /debug/sentinel-mq/rules</code></pre>
 
-          <h4 class="panel-spacing"><i class="fa fa-exchange"></i> MQ 消费组资源</h4>
-          <p>格式: <code>mq:consumer:group:{消费组名}</code></p>
-          <pre class="code-box-small"><code>mq:consumer:group:zhixiaoyuan_consumer_group</code></pre>
-
-          <h4 class="panel-spacing"><i class="fa fa-tag"></i> MQ Tag 资源</h4>
-          <p>格式: <code>mq:consumer:tag:{Tag名}</code></p>
-          <pre class="code-box-small"><code>mq:consumer:tag:USER_REGISTER
-mq:consumer:tag:ORDER_CREATE</code></pre>
+          <h4 class="panel-spacing"><i class="fa fa-exchange"></i> MQ 资源</h4>
+          <p>格式: <code>MQ:{消费组名}:{Tag名}</code></p>
+          <pre class="code-box-small"><code>MQ:zhixiaoyuan_consumer_group:USER_REGISTER
+MQ:zhixiaoyuan_consumer_group:ORDER_CREATE
+MQ:order_consumer_group:PAYMENT_SUCCESS</code></pre>
 
           <h4 class="panel-spacing"><i class="fa fa-cube"></i> 自定义业务资源</h4>
           <p>格式: <code>{模块}:{子模块}:{操作}</code></p>
@@ -266,7 +263,7 @@ order:create</code></pre>
                   <p><strong>行为</strong>: 请求匀速通过，超时的请求会被拒绝</p>
                   <p><strong>配置示例</strong>:</p>
                   <pre class="code-box-small"><code>{
-  "resource": "mq:consumer:group:xxx",
+  "resource": "MQ:order_consumer_group:ORDER_CREATE",
   "count": 50,
   "grade": 1,
   "controlBehavior": 2,
@@ -322,29 +319,23 @@ order:create</code></pre>
           <i class="fa fa-sort-amount-desc"></i> MQ 限流优先级
         </div>
         <div class="panel-body">
-          <p>MQ 消费限流按以下优先级匹配规则：</p>
-          <ol class="feature-list">
+          <p>MQ 消费限流规则说明：</p>
+          <ul class="feature-list">
             <li>
-              <strong>Tag 配置</strong> (最高优先级)
+              <strong>精确匹配</strong>
               <ul>
-                <li>如果消息的 tag 有对应的限流配置，优先使用</li>
-                <li>资源名: <code>mq:consumer:tag:{Tag名}</code></li>
-              </ul>
-            </li>
-            <li>
-              <strong>消费组配置</strong> (次优先级)
-              <ul>
-                <li>如果 tag 没有配置，使用消费组限流规则</li>
-                <li>资源名: <code>mq:consumer:group:{消费组名}</code></li>
+                <li>必须为每个需要限流的 Tag 配置独立的规则</li>
+                <li>资源名格式: <code>MQ:{消费组}:{Tag}</code></li>
+                <li>示例: <code>MQ:zhixiaoyuan_consumer_group:USER_REGISTER</code></li>
               </ul>
             </li>
             <li>
               <strong>无限流</strong> (默认)
               <ul>
-                <li>如果都没有配置，不进行限流，直接处理消息</li>
+                <li>如果没有配置对应的规则，不进行限流，直接处理消息</li>
               </ul>
             </li>
-          </ol>
+          </ul>
         </div>
       </div>
     </div>
