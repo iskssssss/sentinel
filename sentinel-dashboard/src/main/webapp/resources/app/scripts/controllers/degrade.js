@@ -1,7 +1,7 @@
 var app = angular.module('sentinelDashboardApp');
 
-app.controller('DegradeCtl', ['$scope', '$stateParams', 'DegradeService', 'ngDialog', 'MachineService',
-  function ($scope, $stateParams, DegradeService, ngDialog, MachineService) {
+app.controller('DegradeCtl', ['$scope', '$stateParams', 'DegradeService', 'ngDialog', '$timeout',
+  function ($scope, $stateParams, DegradeService, ngDialog, $timeout) {
     //初始化
     $scope.app = $stateParams.app;
     $scope.rulesPageConfig = {
@@ -10,27 +10,10 @@ app.controller('DegradeCtl', ['$scope', '$stateParams', 'DegradeService', 'ngDia
       totalPage: 1,
       totalCount: 0,
     };
-    $scope.macsInputConfig = {
-      searchField: ['text', 'value'],
-      persist: true,
-      create: false,
-      maxItems: 1,
-      render: {
-        item: function (data, escape) {
-          return '<div>' + escape(data.text) + '</div>';
-        }
-      },
-      onChange: function (value, oldValue) {
-        $scope.macInputModel = value;
-      }
-    };
+
     getMachineRules();
     function getMachineRules() {
-      if (!$scope.macInputModel) {
-        return;
-      }
-      var mac = $scope.macInputModel.split(':');
-      DegradeService.queryMachineRules($scope.app, mac[0], mac[1]).success(
+      DegradeService.queryMachineRules($scope.app).success(
         function (data) {
           if (data.code == 0 && data.data) {
             $scope.rules = data.data;
@@ -60,12 +43,9 @@ app.controller('DegradeCtl', ['$scope', '$stateParams', 'DegradeService', 'ngDia
     };
 
     $scope.addNewRule = function () {
-      var mac = $scope.macInputModel.split(':');
       $scope.currentRule = {
         grade: 0,
         app: $scope.app,
-        ip: mac[0],
-        port: mac[1],
         limitApp: 'default',
         minRequestAmount: 5,
         statIntervalMs: 1000,
@@ -136,8 +116,14 @@ app.controller('DegradeCtl', ['$scope', '$stateParams', 'DegradeService', 'ngDia
     function deleteRule(rule) {
       DegradeService.deleteRule(rule).success(function (data) {
         if (data.code == 0) {
-          getMachineRules();
           confirmDialog.close();
+          // 显示加载提示
+          $scope.loadingStatus = '正在同步配置到 Nacos...';
+          // 延迟刷新，等待 Nacos 配置同步
+          $timeout(function() {
+            getMachineRules();
+            $scope.loadingStatus = undefined;
+          }, 1000);
         } else {
           alert('失败：' + data.msg);
         }
@@ -147,8 +133,14 @@ app.controller('DegradeCtl', ['$scope', '$stateParams', 'DegradeService', 'ngDia
     function addNewRule(rule) {
       DegradeService.newRule(rule).success(function (data) {
         if (data.code == 0) {
-          getMachineRules();
           degradeRuleDialog.close();
+          // 显示加载提示
+          $scope.loadingStatus = '正在同步配置到 Nacos...';
+          // 延迟刷新，等待 Nacos 配置同步
+          $timeout(function() {
+            getMachineRules();
+            $scope.loadingStatus = undefined;
+          }, 1000);
         } else {
           alert('失败：' + data.msg);
         }
@@ -158,47 +150,21 @@ app.controller('DegradeCtl', ['$scope', '$stateParams', 'DegradeService', 'ngDia
     function saveRule(rule, edit) {
       DegradeService.saveRule(rule).success(function (data) {
         if (data.code == 0) {
-          getMachineRules();
           if (edit) {
             degradeRuleDialog.close();
           } else {
             confirmDialog.close();
           }
+          // 显示加载提示
+          $scope.loadingStatus = '正在同步配置到 Nacos...';
+          // 延迟刷新，等待 Nacos 配置同步
+          $timeout(function() {
+            getMachineRules();
+            $scope.loadingStatus = undefined;
+          }, 1000);
         } else {
           alert('失败：' + data.msg);
         }
       });
     }
-    queryAppMachines();
-    function queryAppMachines() {
-      MachineService.getAppMachines($scope.app).success(
-        function (data) {
-          if (data.code === 0) {
-            // $scope.machines = data.data;
-            if (data.data) {
-              $scope.machines = [];
-              $scope.macsInputOptions = [];
-              data.data.forEach(function (item) {
-                if (item.healthy) {
-                  $scope.macsInputOptions.push({
-                    text: item.ip + ':' + item.port,
-                    value: item.ip + ':' + item.port
-                  });
-                }
-              });
-            }
-            if ($scope.macsInputOptions.length > 0) {
-              $scope.macInputModel = $scope.macsInputOptions[0].value;
-            }
-          } else {
-            $scope.macsInputOptions = [];
-          }
-        }
-      );
-    };
-    $scope.$watch('macInputModel', function () {
-      if ($scope.macInputModel) {
-        getMachineRules();
-      }
-    });
   }]);

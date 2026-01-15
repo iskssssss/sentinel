@@ -67,6 +67,18 @@ public abstract class InMemoryRuleRepositoryAdapter<T extends RuleEntity> implem
         if (rules == null) {
             return null;
         }
+        
+        // 找到已有规则中的最大 ID，更新 ID 计数器，避免重启后 ID 冲突
+        long maxId = 0;
+        for (T rule : rules) {
+            if (rule.getId() != null && rule.getId() > maxId) {
+                maxId = rule.getId();
+            }
+        }
+        if (maxId > 0) {
+            adjustNextId(maxId);
+        }
+        
         List<T> savedRules = new ArrayList<>(rules.size());
         for (T rule : rules) {
             savedRules.add(save(rule));
@@ -126,4 +138,12 @@ public abstract class InMemoryRuleRepositoryAdapter<T extends RuleEntity> implem
      * @return next unused id
      */
     abstract protected long nextId();
+    
+    /**
+     * Adjust next id to be greater than the given id.
+     * This is used to avoid id conflicts when loading rules from external storage.
+     *
+     * @param id the id to adjust to
+     */
+    abstract protected void adjustNextId(long id);
 }

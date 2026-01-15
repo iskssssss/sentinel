@@ -33,4 +33,12 @@ public class InMemSystemRuleStore extends InMemoryRuleRepositoryAdapter<SystemRu
     protected long nextId() {
         return ids.incrementAndGet();
     }
+    
+    @Override
+    protected void adjustNextId(long id) {
+        long currentId = ids.get();
+        if (id > currentId) {
+            ids.set(id);
+        }
+    }
 }

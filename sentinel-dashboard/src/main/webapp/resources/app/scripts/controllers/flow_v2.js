@@ -1,9 +1,7 @@
 var app = angular.module('sentinelDashboardApp');
 
-app.controller('FlowControllerV2', ['$scope', '$stateParams', 'FlowServiceV2', 'ngDialog',
-  'MachineService', '$timeout',
-  function ($scope, $stateParams, FlowService, ngDialog,
-    MachineService, $timeout) {
+app.controller('FlowControllerV2', ['$scope', '$stateParams', 'FlowServiceV2', 'ngDialog', '$timeout',
+  function ($scope, $stateParams, FlowService, ngDialog, $timeout) {
     $scope.app = $stateParams.app;
 
     $scope.rulesPageConfig = {
@@ -12,20 +10,7 @@ app.controller('FlowControllerV2', ['$scope', '$stateParams', 'FlowServiceV2', '
       totalPage: 1,
       totalCount: 0,
     };
-    $scope.macsInputConfig = {
-      searchField: ['text', 'value'],
-      persist: true,
-      create: false,
-      maxItems: 1,
-      render: {
-        item: function (data, escape) {
-          return '<div>' + escape(data.text) + '</div>';
-        }
-      },
-      onChange: function (value, oldValue) {
-        $scope.macInputModel = value;
-      }
-    };
+
 
     $scope.generateThresholdTypeShow = (rule) => {
       if (!rule.clusterMode) {
@@ -42,11 +27,7 @@ app.controller('FlowControllerV2', ['$scope', '$stateParams', 'FlowServiceV2', '
 
     getMachineRules();
     function getMachineRules() {
-      if (!$scope.macInputModel) {
-        return;
-      }
-      var mac = $scope.macInputModel.split(':');
-      FlowService.queryMachineRules($scope.app, mac[0], mac[1]).then(
+      FlowService.queryMachineRules($scope.app).then(
         function (response) {
           var data = response.data;
           if (data.code == 0 && data.data) {
@@ -81,14 +62,11 @@ app.controller('FlowControllerV2', ['$scope', '$stateParams', 'FlowServiceV2', '
     };
 
     $scope.addNewRule = function () {
-      var mac = $scope.macInputModel.split(':');
       $scope.currentRule = {
         grade: 1,
         strategy: 0,
         controlBehavior: 0,
         app: $scope.app,
-        ip: mac[0],
-        port: mac[1],
         limitApp: 'default',
         clusterMode: false,
         clusterConfig: {
@@ -152,9 +130,12 @@ app.controller('FlowControllerV2', ['$scope', '$stateParams', 'FlowServiceV2', '
         var data = response.data;
         if (data.code == 0) {
           confirmDialog.close();
+          // 显示加载提示
+          $scope.loadingStatus = '正在同步配置到 Nacos...';
           // 延迟刷新，等待 Nacos 配置同步
           $timeout(function() {
             getMachineRules();
+            $scope.loadingStatus = undefined;
           }, 1000);
         } else {
           alert('失败：' + data.msg);
@@ -169,9 +150,12 @@ app.controller('FlowControllerV2', ['$scope', '$stateParams', 'FlowServiceV2', '
         var data = response.data;
         if (data.code == 0) {
           flowRuleDialog.close();
+          // 显示加载提示
+          $scope.loadingStatus = '正在同步配置到 Nacos...';
           // 延迟刷新，等待 Nacos 配置同步
           $timeout(function() {
             getMachineRules();
+            $scope.loadingStatus = undefined;
           }, 1000);
         } else {
           alert('失败：' + data.msg);
@@ -197,9 +181,12 @@ app.controller('FlowControllerV2', ['$scope', '$stateParams', 'FlowServiceV2', '
           } else {
             confirmDialog.close();
           }
+          // 显示加载提示
+          $scope.loadingStatus = '正在同步配置到 Nacos...';
           // 延迟刷新，等待 Nacos 配置同步
           $timeout(function() {
             getMachineRules();
+            $scope.loadingStatus = undefined;
           }, 1000);
         } else {
           alert('失败：' + data.msg);
@@ -208,39 +195,4 @@ app.controller('FlowControllerV2', ['$scope', '$stateParams', 'FlowServiceV2', '
         alert('未知错误');
       });
     }
-    queryAppMachines();
-    function queryAppMachines() {
-      MachineService.getAppMachines($scope.app).then(
-        function (response) {
-          var data = response.data;
-          if (data.code == 0) {
-            // $scope.machines = data.data;
-            if (data.data) {
-              $scope.machines = [];
-              $scope.macsInputOptions = [];
-              data.data.forEach(function (item) {
-                if (item.healthy) {
-                  $scope.macsInputOptions.push({
-                    text: item.ip + ':' + item.port,
-                    value: item.ip + ':' + item.port
-                  });
-                }
-              });
-            }
-            if ($scope.macsInputOptions.length > 0) {
-              $scope.macInputModel = $scope.macsInputOptions[0].value;
-            }
-          } else {
-            $scope.macsInputOptions = [];
-          }
-        }
-      ).catch(function (error) {
-        $scope.macsInputOptions = [];
-      });
-    };
-    $scope.$watch('macInputModel', function () {
-      if ($scope.macInputModel) {
-        getMachineRules();
-      }
-    });
   }]);

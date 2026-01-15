@@ -3,7 +3,7 @@
       <span style="font-size: 30px;font-weight: bold;">{{app}}</span>
     </div>
     <div class="col-md-6" ng-if="!loadError">
-      <button class="btn btn-default-inverse" style="float: right; margin-right: 10px;" ng-disabled="!macInputModel" ng-click="addNewRule()">
+      <button class="btn btn-default-inverse" style="float: right; margin-right: 10px;" ng-click="addNewRule()">
         <i class="fa fa-plus"></i>&nbsp;&nbsp;新增热点限流规则</button>
     </div>
   </div>
@@ -18,11 +18,13 @@
             <span class="brand" style="font-size: 13px;">热点参数限流规则</span>
             <button class="btn btn-primary" style="float: right; margin-right: 10px; height: 30px;font-size: 12px;" ng-click="getMachineRules()">刷新</button>
             <input class="form-control witdh-200" placeholder="关键字" ng-model="searchKey">
-            <div class="control-group" style="float:right;margin-right: 10px;margin-bottom: -10px;">
-              <selectize id="gsInput" class="selectize-input-200" config="macsInputConfig" options="macsInputOptions" ng-model="macInputModel"
-                placeholder="机器"></selectize>
-            </div>
           </div>
+
+            <!-- 加载提示 -->
+            <div ng-if="loadingStatus" style="padding: 15px; text-align: center; background-color: #e8f4fd; border-bottom: 1px solid #d1e7f5;">
+              <i class="fa fa-spinner fa-spin" style="margin-right: 8px;"></i>
+              <span style="color: #0c5460; font-weight: 500;">{{loadingStatus}}</span>
+            </div>
 
             <!-- error panel -->
             <div class="row clearfix" ng-if="loadError">

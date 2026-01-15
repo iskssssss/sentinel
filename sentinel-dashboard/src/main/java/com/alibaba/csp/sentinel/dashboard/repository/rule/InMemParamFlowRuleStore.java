@@ -35,6 +35,14 @@ public class InMemParamFlowRuleStore extends InMemoryRuleRepositoryAdapter<Param
     protected long nextId() {
         return ids.incrementAndGet();
     }
+    
+    @Override
+    protected void adjustNextId(long id) {
+        long currentId = ids.get();
+        if (id > currentId) {
+            ids.set(id);
+        }
+    }
 
     @Override
     protected ParamFlowRuleEntity preProcess(ParamFlowRuleEntity entity) {
