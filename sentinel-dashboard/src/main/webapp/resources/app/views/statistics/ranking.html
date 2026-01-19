@@ -1,0 +1,86 @@
+<div class="row" style="margin-left: 1px; margin-top:10px; height: 50px;">
+  <div class="col-md-6" style="margin-bottom: 10px;">
+    <span style="font-size: 30px;font-weight: bold;">资源排行榜</span>
+  </div>
+</div>
+
+<div class="separator"></div>
+<div class="container-fluid">
+  <div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="inputs-header">
+          <span class="brand" style="font-size: 13px;">
+            <i class="fa fa-signal"></i>&nbsp;资源排行
+          </span>
+          <select class="form-control" style="width: 180px; display: inline-block; margin-right: 10px;" ng-model="selectedApp" ng-change="loadRanking()">
+            <option ng-repeat="app in apps" value="{{app}}">{{app}}</option>
+          </select>
+          <select class="form-control" style="width: 140px; display: inline-block; margin-right: 10px;" ng-model="rankType" ng-change="loadRanking()">
+            <option value="passQps">按通过 QPS</option>
+            <option value="blockQps">按阻塞 QPS</option>
+          </select>
+          <select class="form-control" style="width: 100px; display: inline-block; margin-right: 10px;" ng-model="topN" ng-change="loadRanking()">
+            <option value="10">Top 10</option>
+            <option value="20">Top 20</option>
+            <option value="50">Top 50</option>
+            <option value="100">Top 100</option>
+          </select>
+          <select class="form-control" style="width: 140px; display: inline-block; margin-right: 10px;" ng-model="timeRange" ng-change="loadRanking()">
+            <option value="60">最近 1 分钟</option>
+            <option value="300">最近 5 分钟</option>
+            <option value="600">最近 10 分钟</option>
+            <option value="1800">最近 30 分钟</option>
+            <option value="3600">最近 1 小时</option>
+          </select>
+          <button class="btn btn-primary btn-sm" ng-click="loadRanking()">
+            <i class="glyphicon glyphicon-refresh"></i> 刷新
+          </button>
+        </div>
+
+        <div class="card-body">
+          <div class="alert alert-warning" ng-if="!selectedApp">
+            <i class="fa fa-info-circle"></i> 请选择一个应用查看资源排行
+          </div>
+
+          <div ng-if="selectedApp && rankingData.length > 0">
+            <table class="table table-striped table-bordered table-hover">
+              <thead>
+                <tr>
+                  <th width="60">排名</th>
+                  <th>资源名称</th>
+                  <th width="120">通过 QPS</th>
+                  <th width="120">阻塞 QPS</th>
+                  <th width="120">异常 QPS</th>
+                  <th width="150">平均响应时间 (ms)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr ng-repeat="item in rankingData">
+                  <td class="text-center">
+                    <span class="badge" ng-class="{'badge-danger': item.rank <= 3, 'badge-warning': item.rank > 3 && item.rank <= 10, 'badge-info': item.rank > 10}">
+                      {{item.rank}}
+                    </span>
+                  </td>
+                  <td style="word-break: break-all;">{{item.resource}}</td>
+                  <td class="text-right">{{item.passQps | number:0}}</td>
+                  <td class="text-right">
+                    <span ng-class="{'text-danger': item.blockQps > 0}">{{item.blockQps | number:0}}</span>
+                  </td>
+                  <td class="text-right">
+                    <span ng-class="{'text-warning': item.exceptionQps > 0}">{{item.exceptionQps | number:0}}</span>
+                  </td>
+                  <td class="text-right">{{item.avgRt | number:2}}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="alert alert-info" ng-if="selectedApp && rankingData.length == 0">
+            <i class="fa fa-info-circle"></i> 暂无数据
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

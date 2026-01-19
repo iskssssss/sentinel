@@ -114,6 +114,109 @@ angular
         }
       })
 
+      // 统计分析路由
+      .state('dashboard.statistics', {
+        abstract: true,
+        url: '/statistics',
+        template: '<div ui-view></div>'
+      })
+
+      .state('dashboard.statistics.overview', {
+        url: '/overview',
+        templateUrl: 'app/views/statistics/overview.html',
+        controller: 'StatisticsOverviewCtrl',
+        resolve: {
+          loadMyFiles: ['$ocLazyLoad', function ($ocLazyLoad) {
+            return $ocLazyLoad.load({
+              name: 'sentinelDashboardApp',
+              files: [
+                'app/scripts/controllers/statistics/overview.js',
+              ]
+            });
+          }]
+        }
+      })
+
+      .state('dashboard.statistics.realtime', {
+        url: '/realtime',
+        templateUrl: 'app/views/statistics/realtime.html',
+        controller: 'StatisticsRealtimeCtrl',
+        resolve: {
+          loadMyFiles: ['$ocLazyLoad', function ($ocLazyLoad) {
+            return $ocLazyLoad.load({
+              name: 'sentinelDashboardApp',
+              files: [
+                'app/scripts/controllers/statistics/realtime.js',
+              ]
+            });
+          }]
+        }
+      })
+
+      .state('dashboard.statistics.ranking', {
+        url: '/ranking',
+        templateUrl: 'app/views/statistics/ranking.html',
+        controller: 'StatisticsRankingCtrl',
+        resolve: {
+          loadMyFiles: ['$ocLazyLoad', function ($ocLazyLoad) {
+            return $ocLazyLoad.load({
+              name: 'sentinelDashboardApp',
+              files: [
+                'app/scripts/controllers/statistics/ranking.js',
+              ]
+            });
+          }]
+        }
+      })
+
+      .state('dashboard.statistics.health', {
+        url: '/health',
+        templateUrl: 'app/views/statistics/health.html',
+        controller: 'StatisticsHealthCtrl',
+        resolve: {
+          loadMyFiles: ['$ocLazyLoad', function ($ocLazyLoad) {
+            return $ocLazyLoad.load({
+              name: 'sentinelDashboardApp',
+              files: [
+                'app/scripts/controllers/statistics/health.js',
+              ]
+            });
+          }]
+        }
+      })
+
+      .state('dashboard.statistics.trend', {
+        url: '/trend',
+        templateUrl: 'app/views/statistics/trend.html',
+        controller: 'StatisticsTrendCtrl',
+        resolve: {
+          loadMyFiles: ['$ocLazyLoad', function ($ocLazyLoad) {
+            return $ocLazyLoad.load({
+              name: 'sentinelDashboardApp',
+              files: [
+                'app/scripts/controllers/statistics/trend.js',
+              ]
+            });
+          }]
+        }
+      })
+
+      .state('dashboard.statistics.comparison', {
+        url: '/comparison',
+        templateUrl: 'app/views/statistics/comparison.html',
+        controller: 'StatisticsComparisonCtrl',
+        resolve: {
+          loadMyFiles: ['$ocLazyLoad', function ($ocLazyLoad) {
+            return $ocLazyLoad.load({
+              name: 'sentinelDashboardApp',
+              files: [
+                'app/scripts/controllers/statistics/comparison.js',
+              ]
+            });
+          }]
+        }
+      })
+
       .state('dashboard.flowV1', {
         templateUrl: 'app/views/flow_v2.html',
         url: '/flow/:app',

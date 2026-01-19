@@ -167,8 +167,21 @@ dl.horizontal dd {
     padding-left: 37px;
 }
 
+.sidebar .nav-third-level {
+    background-color: #f5f5f5;
+}
+
 .sidebar .nav-third-level li a {
     padding-left: 52px;
+}
+
+/* Badge colors for app health status */
+.badge-success {
+    background-color: #5cb85c;
+}
+
+.badge-warning {
+    background-color: #f0ad4e;
 }
 
 @media(min-width:768px) {

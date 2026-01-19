@@ -1,0 +1,175 @@
+<div class="row" style="margin-left: 1px; margin-top:10px; height: 50px;">
+  <div class="col-md-6" style="margin-bottom: 10px;">
+    <span style="font-size: 30px;font-weight: bold;">全局统计概览</span>
+  </div>
+</div>
+
+<div class="separator"></div>
+<div class="container-fluid">
+  <div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="inputs-header">
+          <span class="brand" style="font-size: 13px;">
+            <i class="fa fa-dashboard"></i>&nbsp;全局统计信息
+          </span>
+          <select class="form-control" style="width: 140px; display: inline-block; margin-right: 10px;" ng-model="refreshInterval" ng-change="updateRefreshInterval()">
+            <option value="0">不自动刷新</option>
+            <option value="10000">每 10 秒刷新</option>
+            <option value="30000">每 30 秒刷新</option>
+            <option value="60000">每 1 分钟刷新</option>
+            <option value="300000">每 5 分钟刷新</option>
+          </select>
+          <button class="btn btn-primary btn-sm" ng-click="refreshData()">
+            <i class="glyphicon glyphicon-refresh"></i> 刷新
+          </button>
+        </div>
+
+        <div class="card-body">
+          <!-- 统计卡片 -->
+          <div class="row" style="margin-bottom: 20px;">
+            <div class="col-md-3">
+              <div class="panel panel-primary">
+                <div class="panel-heading">
+                  <h3 class="panel-title">应用总数</h3>
+                </div>
+                <div class="panel-body text-center">
+                  <h2 style="margin: 10px 0;">{{globalStats.totalApps || 0}}</h2>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-3">
+              <div class="panel panel-info">
+                <div class="panel-heading">
+                  <h3 class="panel-title">机器总数</h3>
+                </div>
+                <div class="panel-body text-center">
+                  <h2 style="margin: 10px 0;">{{globalStats.totalMachines || 0}}</h2>
+                  <small>健康: {{globalStats.healthyMachines || 0}}</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-3">
+              <div class="panel panel-success">
+                <div class="panel-heading">
+                  <h3 class="panel-title">资源总数</h3>
+                </div>
+                <div class="panel-body text-center">
+                  <h2 style="margin: 10px 0;">{{globalStats.totalResources || 0}}</h2>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-3">
+              <div class="panel panel-warning">
+                <div class="panel-heading">
+                  <h3 class="panel-title">规则总数</h3>
+                </div>
+                <div class="panel-body text-center">
+                  <h2 style="margin: 10px 0;">{{getTotalRules()}}</h2>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 规则详情 -->
+          <div class="row">
+            <div class="col-md-12">
+              <div class="panel panel-default">
+                <div class="panel-heading">
+                  <h4><i class="fa fa-shield"></i> 规则分布</h4>
+                </div>
+                <div class="panel-body">
+                  <div class="row">
+                    <div class="col-md-2 col-sm-4 col-xs-6">
+                      <div class="text-center" style="padding: 10px;">
+                        <h3 class="text-primary">{{globalStats.totalFlowRules || 0}}</h3>
+                        <small>流控规则</small>
+                      </div>
+                    </div>
+                    <div class="col-md-2 col-sm-4 col-xs-6">
+                      <div class="text-center" style="padding: 10px;">
+                        <h3 class="text-warning">{{globalStats.totalDegradeRules || 0}}</h3>
+                        <small>降级规则</small>
+                      </div>
+                    </div>
+                    <div class="col-md-2 col-sm-4 col-xs-6">
+                      <div class="text-center" style="padding: 10px;">
+                        <h3 class="text-danger">{{globalStats.totalSystemRules || 0}}</h3>
+                        <small>系统规则</small>
+                      </div>
+                    </div>
+                    <div class="col-md-2 col-sm-4 col-xs-6">
+                      <div class="text-center" style="padding: 10px;">
+                        <h3 class="text-success">{{globalStats.totalAuthorityRules || 0}}</h3>
+                        <small>授权规则</small>
+                      </div>
+                    </div>
+                    <div class="col-md-2 col-sm-4 col-xs-6">
+                      <div class="text-center" style="padding: 10px;">
+                        <h3 class="text-info">{{globalStats.totalParamFlowRules || 0}}</h3>
+                        <small>热点规则</small>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 应用列表 -->
+          <div class="row" style="margin-top: 20px;">
+            <div class="col-md-12">
+              <div class="panel panel-default">
+                <div class="panel-heading">
+                  <h4><i class="fa fa-list"></i> 应用列表</h4>
+                </div>
+                <div class="panel-body" style="padding: 0;">
+                  <table class="table table-striped table-hover" style="margin-bottom: 0;">
+                    <thead>
+                      <tr>
+                        <th>应用名称</th>
+                        <th width="80">机器数</th>
+                        <th width="100">健康机器</th>
+                        <th width="80">资源数</th>
+                        <th width="100">流控规则</th>
+                        <th width="100">降级规则</th>
+                        <th width="100">系统规则</th>
+                        <th width="100">授权规则</th>
+                        <th width="100">热点规则</th>
+                        <th width="180">最后心跳</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr ng-repeat="app in appStats">
+                        <td><strong>{{app.app}}</strong></td>
+                        <td class="text-center">{{app.machineCount}}</td>
+                        <td class="text-center">
+                          <span ng-class="{'text-success': app.healthyMachineCount == app.machineCount, 'text-warning': app.healthyMachineCount < app.machineCount}">
+                            {{app.healthyMachineCount}}
+                          </span>
+                        </td>
+                        <td class="text-center">{{app.resourceCount}}</td>
+                        <td class="text-center">{{app.flowRuleCount}}</td>
+                        <td class="text-center">{{app.degradeRuleCount}}</td>
+                        <td class="text-center">{{app.systemRuleCount}}</td>
+                        <td class="text-center">{{app.authorityRuleCount}}</td>
+                        <td class="text-center">{{app.paramFlowRuleCount}}</td>
+                        <td>{{formatTime(app.lastHeartbeat)}}</td>
+                      </tr>
+                      <tr ng-if="!appStats || appStats.length == 0">
+                        <td colspan="10" class="text-center text-muted">暂无数据</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

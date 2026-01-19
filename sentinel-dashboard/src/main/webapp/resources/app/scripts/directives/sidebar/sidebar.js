@@ -9,6 +9,8 @@ angular.module('sentinelDashboardApp')
       controller: function ($scope, $stateParams, $location, AppService) {
         $scope.app = $stateParams.app;
         $scope.collapseVar = 0;
+        $scope.statisticsActive = false; // 统计菜单默认折叠
+        $scope.appsActive = false; // 应用列表菜单默认折叠
 
         // app
         AppService.getApps().success(
@@ -42,6 +44,32 @@ angular.module('sentinelDashboardApp')
         // toggle side bar
         $scope.click = function ($event) {
           let entry = angular.element($event.target).scope().entry;
+          entry.active = !entry.active;// toggle this clicked app bar
+
+          $scope.apps.forEach(function (item) { // collapse other app bars
+            if (item !== entry) {
+              item.active = false;
+            }
+          });
+        };
+
+        // toggle statistics menu
+        $scope.toggleStatistics = function ($event) {
+          $event.preventDefault();
+          $scope.statisticsActive = !$scope.statisticsActive;
+        };
+
+        // toggle apps menu
+        $scope.toggleApps = function ($event) {
+          $event.preventDefault();
+          $scope.appsActive = !$scope.appsActive;
+        };
+
+        // handle individual app click
+        $scope.clickApp = function ($event, entry) {
+          if (!entry) {
+            entry = angular.element($event.target).scope().entry;
+          }
           entry.active = !entry.active;// toggle this clicked app bar
 
           $scope.apps.forEach(function (item) { // collapse other app bars

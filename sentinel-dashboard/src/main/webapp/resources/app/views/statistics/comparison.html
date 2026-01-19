@@ -1,0 +1,167 @@
+<div class="row" style="margin-left: 1px; margin-top:10px; height: 50px;">
+  <div class="col-md-6" style="margin-bottom: 10px;">
+    <span style="font-size: 30px;font-weight: bold;">应用对比分析</span>
+  </div>
+</div>
+
+<div class="separator"></div>
+<div class="container-fluid">
+  <div class="row" style="margin-top: 20px;">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="inputs-header">
+          <span class="brand" style="font-size: 13px;">
+            <i class="fa fa-exchange"></i>&nbsp;应用横向对比
+          </span>
+          <input type="text" class="form-control" style="width: 350px; display: inline-block; margin-right: 10px;" 
+                 ng-model="selectedApps" placeholder="输入应用名，逗号分隔，如: app1,app2,app3">
+          <select class="form-control" style="width: 140px; display: inline-block; margin-right: 10px;" ng-model="timeRange" ng-change="loadComparisonData()">
+            <option value="60">最近 1 分钟</option>
+            <option value="300">最近 5 分钟</option>
+            <option value="600">最近 10 分钟</option>
+            <option value="1800">最近 30 分钟</option>
+            <option value="3600">最近 1 小时</option>
+          </select>
+          <button class="btn btn-primary btn-sm" ng-click="loadComparisonData()">
+            <i class="glyphicon glyphicon-refresh"></i> 对比
+          </button>
+          <button class="btn btn-default btn-sm" ng-click="selectAllApps()">
+            <i class="glyphicon glyphicon-check"></i> 全选
+          </button>
+        </div>
+
+        <div class="card-body">
+          <div class="alert alert-info" ng-if="!comparisonData.items || comparisonData.items.length == 0">
+            <i class="fa fa-info-circle"></i> 请输入要对比的应用名称（最多 10 个），用逗号分隔
+            <br><br>
+            <strong>可用应用：</strong>
+            <span ng-repeat="app in apps">
+              <span class="label label-default" style="margin: 2px; cursor: pointer;" ng-click="addApp(app)">{{app}}</span>
+            </span>
+          </div>
+
+          <div ng-if="comparisonData.items && comparisonData.items.length > 0">
+            <!-- 对比表格 -->
+            <table class="table table-striped table-bordered table-hover">
+              <thead>
+                <tr>
+                  <th>应用名称</th>
+                  <th width="100">总 QPS</th>
+                  <th width="100">阻塞 QPS</th>
+                  <th width="100">异常 QPS</th>
+                  <th width="120">平均响应时间</th>
+                  <th width="80">机器数</th>
+                  <th width="100">健康机器</th>
+                  <th width="80">资源数</th>
+                  <th width="80">规则数</th>
+                  <th width="100">阻塞率 (%)</th>
+                  <th width="100">异常率 (%)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr ng-repeat="item in comparisonData.items">
+                  <td><strong>{{item.app}}</strong></td>
+                  <td class="text-right">{{item.totalQps | number:0}}</td>
+                  <td class="text-right" ng-class="{'text-danger': item.blockQps > 0}">
+                    {{item.blockQps | number:0}}
+                  </td>
+                  <td class="text-right" ng-class="{'text-warning': item.exceptionQps > 0}">
+                    {{item.exceptionQps | number:0}}
+                  </td>
+                  <td class="text-right">{{item.avgRt | number:2}} ms</td>
+                  <td class="text-center">{{item.machineCount}}</td>
+                  <td class="text-center" ng-class="{'text-success': item.healthyMachineCount == item.machineCount, 'text-warning': item.healthyMachineCount < item.machineCount}">
+                    {{item.healthyMachineCount}}
+                  </td>
+                  <td class="text-center">{{item.resourceCount}}</td>
+                  <td class="text-center">{{item.totalRules}}</td>
+                  <td class="text-right" ng-class="getBlockRateClass(item.blockRate)">
+                    {{item.blockRate | number:2}}
+                  </td>
+                  <td class="text-right" ng-class="getExceptionRateClass(item.exceptionRate)">
+                    {{item.exceptionRate | number:2}}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- 对比分析 -->
+            <div class="row" style="margin-top: 20px;">
+              <div class="col-md-6">
+                <div class="panel panel-warning">
+                  <div class="panel-heading">
+                    <h3 class="panel-title"><i class="fa fa-exclamation-triangle"></i> 高阻塞率应用</h3>
+                  </div>
+                  <div class="panel-body">
+                    <ul class="list-unstyled">
+                      <li ng-repeat="item in getHighBlockRateApps()" style="padding: 5px 0;">
+                        <strong>{{item.app}}</strong>: 阻塞率 <span class="text-danger">{{item.blockRate | number:2}}%</span>
+                      </li>
+                      <li ng-if="getHighBlockRateApps().length == 0" class="text-muted">
+                        暂无高阻塞率应用
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="panel panel-danger">
+                  <div class="panel-heading">
+                    <h3 class="panel-title"><i class="fa fa-bug"></i> 高异常率应用</h3>
+                  </div>
+                  <div class="panel-body">
+                    <ul class="list-unstyled">
+                      <li ng-repeat="item in getHighExceptionRateApps()" style="padding: 5px 0;">
+                        <strong>{{item.app}}</strong>: 异常率 <span class="text-danger">{{item.exceptionRate | number:2}}%</span>
+                      </li>
+                      <li ng-if="getHighExceptionRateApps().length == 0" class="text-muted">
+                        暂无高异常率应用
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="panel panel-info">
+                  <div class="panel-heading">
+                    <h3 class="panel-title"><i class="fa fa-clock-o"></i> 响应最慢应用</h3>
+                  </div>
+                  <div class="panel-body">
+                    <ul class="list-unstyled">
+                      <li ng-repeat="item in getSlowestApps()" style="padding: 5px 0;">
+                        <strong>{{item.app}}</strong>: 平均响应时间 <span class="text-warning">{{item.avgRt | number:2}} ms</span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="panel panel-success">
+                  <div class="panel-heading">
+                    <h3 class="panel-title"><i class="fa fa-heartbeat"></i> 机器健康状态</h3>
+                  </div>
+                  <div class="panel-body">
+                    <ul class="list-unstyled">
+                      <li ng-repeat="item in getUnhealthyApps()" style="padding: 5px 0;">
+                        <strong>{{item.app}}</strong>: 
+                        <span class="text-danger">{{item.healthyMachineCount}}/{{item.machineCount}}</span> 健康
+                      </li>
+                      <li ng-if="getUnhealthyApps().length == 0" class="text-success">
+                        所有应用机器状态健康
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

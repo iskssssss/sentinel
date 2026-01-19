@@ -327,7 +327,7 @@ body {
 .tools-header > select,
 .tools-header > a {
     float: right;
-    max-width: 80px;
+    max-width: none; /* 移除最大宽度限制 */
     margin: 1px 10px;
     height: 25px;
     padding: 0 10px;
@@ -508,7 +508,7 @@ body {
 
 .inputs-header > select {
     float: right;
-    max-width: 80px;
+    max-width: none; /* 移除最大宽度限制 */
     margin: 1px 10px;
     height: 30px;
     padding: 0 10px;
@@ -991,7 +991,7 @@ body {
 .tools-header > select,
 .tools-header > a {
     float: right;
-    max-width: 80px;
+    max-width: none; /* 移除最大宽度限制 */
     margin: 1px 10px;
     height: 25px;
     padding: 0 10px;
@@ -1181,7 +1181,7 @@ body {
 
 .inputs-header > select {
     float: right;
-    max-width: 80px;
+    max-width: none; /* 移除最大宽度限制 */
     margin: 1px 10px;
     height: 30px;
     padding: 0 10px;
